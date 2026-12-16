@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ECHO GODS • Creative Command Center</title>
+<style>
+:root{color-scheme:dark;--accent:#5ce1ff;--accent-2:#ff3d9a;--accent-3:#b388ff;--bg:#05060c;--panel:#0b101c;--input:#080c14;--muted:#7a9bb0;--text:#e8f4ff;--text-dim:#9ec0d4;--font:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(ellipse 80% 60% at 10% -10%,rgba(92,225,255,.12),transparent 50%),radial-gradient(ellipse 60% 40% at 100% 0,rgba(255,61,154,.1),transparent 45%),linear-gradient(180deg,#05060c,#080b14);color:var(--text);font:13px/1.4 var(--font);height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:linear-gradient(180deg,#121a28,#0a101c);border:1px solid #1e4a5c;border-radius:8px;padding:7px 10px;color:var(--text)}
+button:hover{border-color:var(--accent);box-shadow:0 0 12px rgba(92,225,255,.22)}
+button:active{transform:scale(.98)}
+input,select,textarea{width:100%;background:var(--input);border:1px solid #1a3544;border-radius:8px;padding:7px 9px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(92,225,255,.15)}
+header{flex:0 0 50px;display:flex;align-items:center;gap:10px;padding:0 14px;background:linear-gradient(180deg,#0c1220,#070a12);position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),var(--accent-2),transparent)}
+.logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#5ce1ff,#ff3d9a);display:flex;align-items:center;justify-content:center;color:#05060c;font-weight:800}
+header b{letter-spacing:3px;background:linear-gradient(90deg,#fff,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+header small{display:block;color:var(--text-dim);font-size:10px;letter-spacing:.3px}
+.pill{margin-left:auto;font-size:10px;letter-spacing:1.4px;color:var(--accent);border:1px solid rgba(92,225,255,.35);border-radius:999px;padding:4px 10px;background:rgba(92,225,255,.08)}
+.tabs{flex:0 0 44px;display:flex;gap:6px;align-items:center;padding:6px 12px;background:#0a1018;border-bottom:1px solid #122030;overflow:auto}
+.tabs button{background:transparent;border-color:transparent;border-radius:999px;color:var(--muted);font-size:12px;font-weight:650;white-space:nowrap}
+.tabs button.active{background:linear-gradient(135deg,rgba(92,225,255,.2),rgba(255,61,154,.12));color:var(--accent);border-color:rgba(92,225,255,.4)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:10px;padding:10px;overflow:hidden}
+.panel{background:linear-gradient(165deg,rgba(14,20,34,.96),rgba(8,12,22,.98));border:1px solid rgba(92,225,255,.16);border-radius:14px;padding:12px;min-height:0;overflow:auto;display:flex;flex-direction:column;box-shadow:0 12px 40px #0006}
+h1{font-size:16px;margin:0 0 4px} h2{margin:0;font-size:18px}
+.lead,.small{color:var(--muted);font-size:11px;margin:2px 0 8px}
+label{display:block;font-size:10px;color:var(--text-dim);margin:7px 0 3px;text-transform:uppercase;letter-spacing:.35px;font-weight:650}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.presets,.actions{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.presets button,.actions button{font-size:11px;padding:5px 8px}
+.primary{width:100%;margin-top:8px;padding:11px;border:0;border-radius:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;background:linear-gradient(135deg,#5ce1ff,#3db8e8 45%,#ff3d9a)!important;color:#05060c!important;box-shadow:0 0 20px rgba(92,225,255,.28)}
+details{border-top:1px solid rgba(92,225,255,.1);margin-top:4px}
+summary{cursor:pointer;padding:7px 0;font-weight:650;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸ ";color:var(--accent)}
+details[open]>summary::before{content:"▾ "}
+#status{color:var(--accent);font-size:11px;min-height:16px;margin-top:6px}
+.lyrics-panel{overflow:hidden}
+.titlebar{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex:0 0 auto}
+.badge{font-size:10px;letter-spacing:2px;color:var(--accent);font-weight:800}
+#songTitle{background:linear-gradient(90deg,#fff,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+#stylePrompt{font-size:11px;max-height:48px;overflow:auto;background:#060910;border:1px solid rgba(92,225,255,.12);border-radius:8px;padding:7px 9px;color:var(--text-dim);flex:0 0 auto}
+#lyrics{flex:1 1 auto;min-height:220px;width:100%;resize:none;margin:6px 0;padding:12px 14px;font-size:14px;line-height:1.55;background:#060910;border:1px solid rgba(92,225,255,.22);border-radius:10px;color:#e8f4ff}
+.studio{display:none;position:fixed;z-index:40;inset:58px 10px 12px;background:#07090f;border:1px solid rgba(92,225,255,.28);border-radius:14px;box-shadow:0 24px 80px #000;overflow:auto;padding:12px}
+.studio.open{display:block}
+.studioHead{display:flex;align-items:center;gap:8px;position:sticky;top:0;background:#07090f;padding-bottom:8px;z-index:2}
+.studioHead b{color:var(--accent);letter-spacing:1px}
+.studioHead button{margin-left:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.card{background:#0c1018;border:1px solid rgba(92,225,255,.14);border-radius:10px;padding:10px}
+.card h3{margin:0 0 6px;font-size:11px;color:var(--accent);letter-spacing:.8px}
+pre, .mono{white-space:pre-wrap;font:11px/1.45 ui-monospace,monospace;margin:0}
+#chatStudio,#herbStudio{flex:1;min-height:0;margin:10px;overflow:auto;border:1px solid rgba(92,225,255,.16);border-radius:14px;padding:12px;background:#0b101c}
+[hidden]{display:none!important}
+.bubble{background:#161d2a;border:1px solid rgba(92,225,255,.12);border-radius:12px;padding:9px;margin:0 0 7px;max-width:92%;white-space:pre-wrap}
+.bubble.user{margin-left:auto;background:rgba(255,61,154,.16)}
+#chatForm{display:flex;gap:6px}
+#matrix{display:grid;gap:4px;overflow:auto}
+.cell{min-height:28px;font-size:10px}
+.cell.on{background:rgba(92,225,255,.22);border-color:var(--accent);color:var(--accent)}
+#versionList button,#batchChoices button,#herbResults button,#hookChoices button{display:block;width:100%;text-align:left;margin:3px 0;font-size:11px}
+@media(max-width:900px){main{grid-template-columns:1fr;overflow:auto}body{overflow:auto;height:auto;min-height:100dvh}#lyrics{min-height:48vh}.grid3{grid-template-columns:1fr 1fr}}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(92,225,255,.28);border-radius:99px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">◈</div>
+  <div><b>ECHO GODS</b><small>Offline creative command center</small></div>
+  <span class="pill">● FEATURES RESTORED</span>
+</header>
+<nav class="tabs">
+  <button id="songTab" class="active">♫ Song</button>
+  <button id="chatTab">◈ Chat</button>
+  <button id="herbTab">❧ Herbs</button>
+  <button data-open="hooks">Hook lab</button>
+  <button data-open="timeline">Timeline</button>
+  <button data-open="compose">Chords</button>
+  <button data-open="rhythm">Rhythm</button>
+  <button data-open="melody">Melody</button>
+  <button data-open="vocals">Vocals</button>
+  <button data-open="arrange">Arrange</button>
+  <button data-open="styles">Styles</button>
+  <button data-open="versions">Versions</button>
+  <button data-open="forge">Forge</button>
+  <button data-open="story">Story</button>
+</nav>
+
+<section id="chatStudio" hidden>
+  <h1>Offline companion</h1>
+  <p class="small">Built-in replies. No language model. Song ideas jump you back to the studio.</p>
+  <div id="chatLog"></div>
+  <div class="presets">
+    <button data-chat="Hello">Hello</button>
+    <button data-chat="Give me a writing idea">Writing idea</button>
+    <button data-chat="Write a love song">Love song</button>
+    <button data-chat="I had a long day">Long day</button>
+    <button data-chat="Dark industrial chorus">Dark chorus</button>
+  </div>
+  <form id="chatForm"><textarea id="chatInput" rows="2" maxlength="800" placeholder="Talk to ECHO GODS…"></textarea><button>Send</button></form>
+</section>
+
+<section id="herbStudio" hidden>
+  <h1>Herb & nutrition notes</h1>
+  <p class="small">Reference only — not a diagnosis or prescription. Food, tea, extract, and essential oil are different products.</p>
+  <div class="row"><input id="herbQuery" placeholder="ginger, sleep, iron, bladder…"><select id="herbFilter"><option>All</option><option>Herbs</option><option>Nutrition</option></select></div>
+  <div id="herbResults" style="margin-top:8px"></div>
+  <article id="herbDetail" class="card" style="margin-top:8px"><p class="small">Select an entry.</p></article>
+</section>
+
+<main id="songStudio">
+<section class="panel">
+  <h1>Make your next song</h1>
+  <p class="lead">Love, heartbreak, dark anthems, stories, and fresh starts. Studios stay one click away — lyrics stay on this page.</p>
+  <div class="presets">
+    <button data-preset="love">Love</button><button data-preset="heartbreak">Heartbreak</button>
+    <button data-preset="survival">Survivor</button><button data-preset="dark">Dark</button>
+    <button data-preset="celebration">Feel-good</button><button data-preset="space">Space</button>
+    <button data-preset="rage">Rage</button><button data-preset="dream">Dream</button>
+  </div>
+  <div class="presets" id="moodPacks">
+    <button data-pack="neon">Neon anthem</button><button data-pack="intimate">Late night</button>
+    <button data-pack="stadium">Stadium</button><button data-pack="haunted">Haunted</button>
+    <button data-pack="road">Road</button><button data-pack="club">Club</button>
+  </div>
+  <label for="idea">What is the song about?</label>
+  <textarea id="idea" rows="2" maxlength="300">A love that feels like coming home</textarea>
+  <div class="row">
+    <div><label for="theme">Theme</label><select id="theme"><option value="auto">Detect from idea</option><option value="love">Love</option><option value="heartbreak">Heartbreak</option><option value="survival">Survival</option><option value="dark">Dark</option><option value="celebration">Celebration</option><option value="space">Space</option></select></div>
+    <div><label for="genre">Style</label><select id="genre"><option>Industrial rock</option><option>Pop</option><option>Country</option><option>Hip-hop</option><option>R&B</option><option>Acoustic ballad</option><option>Cinematic anthem</option><option>Electronic / dance</option><option>Alternative rock</option><option>Dark synthwave</option><option>Industrial hip-hop</option><option>Orchestral rock</option><option>Dream pop</option></select></div>
+  </div>
+  <div class="row">
+    <div><label for="mood">Mood</label><select id="mood"><option>Tender</option><option>Dark</option><option>Hopeful</option><option>Defiant</option><option>Joyful</option><option>Bittersweet</option><option>Furious</option><option>Haunting</option><option>Dreamlike</option><option>Triumphant</option></select></div>
+    <div><label for="voice">Vocals</label><select id="voice"><option>Female lead</option><option>Male lead</option><option>Duet</option><option>Group chant</option></select></div>
+  </div>
+  <label for="hook">Hook / title</label><input id="hook" maxlength="100" placeholder="You are my way home">
+  <div class="row">
+    <div><label for="dedication">Name</label><input id="dedication" maxlength="50" placeholder="optional"></div>
+    <div><label for="length">Length</label><select id="length"><option>Full song</option><option>Short song</option><option>Extended song</option></select></div>
+  </div>
+  <label for="form">Structure</label>
+  <select id="form"><option>Verse / chorus</option><option>Verse / pre-chorus / chorus</option><option>Call & response</option><option>Rhythmic chant</option></select>
+  <details open>
+    <summary>Song engine</summary>
+    <div class="row">
+      <div><label for="lyricDensity">Density</label><select id="lyricDensity"><option>Balanced</option><option>Lean / punchy</option><option>Dense / detailed</option></select></div>
+      <div><label for="hookForce">Hook strength</label><select id="hookForce"><option>Strong</option><option>Subtle</option><option>Huge / repetitive</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="endingMode">Ending</label><select id="endingMode"><option>Resolve</option><option>Open ending</option><option>Final punch line</option></select></div>
+      <div><label for="energy">Intensity</label><select id="energy"><option>Slow build</option><option>Gentle throughout</option><option>Big chorus</option><option>Relentless</option></select></div>
+    </div>
+    <div class="presets">
+      <button type="button" id="engineRaw">RAW</button>
+      <button type="button" id="engineCinematic">CINEMATIC</button>
+      <button type="button" id="engineHook">HOOK HEAVY</button>
+      <button type="button" id="engineStory">STORY</button>
+    </div>
+  </details>
+  <button class="primary" id="generate">✦ Write my song</button>
+  <div class="presets">
+    <button id="batchThree">Batch 3 drafts</button>
+    <button id="surprise">Surprise me</button>
+    <button id="extendSong">Extend</button>
+  </div>
+  <div id="batchPanel" hidden class="card"><p class="small">Three drafts — tap one to load it.</p><div id="batchChoices"></div></div>
+  <details><summary>Saved songs</summary><div id="history"></div><button id="clearHistory">Clear saved songs</button></details>
+  <p class="small">Offline lyric engine. Curated lines, theme matching, your story fields, and studio DNA notes. Not a language model.</p>
+</section>
+
+<section class="panel lyrics-panel">
+  <div class="titlebar"><div><div class="badge">LYRIC STUDIO</div><h2 id="songTitle">Your song is ready</h2></div><span class="small" id="count"></span></div>
+  <div id="stylePrompt"></div>
+  <div class="actions">
+    <button id="copy">Copy lyrics</button>
+    <button id="copyStyle">Copy style</button>
+    <button id="download">Download .txt</button>
+    <button id="saveSong">Save song</button>
+    <button id="saveEdit">Save edit</button>
+    <button id="compareBtn">Compare</button>
+  </div>
+  <label for="lyrics">Editable lyrics — always on this page</label>
+  <textarea id="lyrics" spellcheck="true" aria-label="Editable song lyrics"></textarea>
+  <div class="actions">
+    <select id="section" style="width:auto;min-width:130px"><option>Verse 1</option><option>Pre-Chorus</option><option>Chorus</option><option>Verse 2</option><option>Bridge</option><option>Final Chorus</option></select>
+    <button id="rewrite">Rewrite section</button>
+    <button id="newVersion">New version</button>
+    <button id="undoSong">Undo</button>
+  </div>
+  <div id="status" role="status"></div>
+</section>
+</main>
+
+<section class="studio" id="studio-hooks"><div class="studioHead"><b>HOOK LABORATORY</b><button data-close>Close</button></div>
+  <p class="small">Five title options from the active theme. Applying one rewrites the chorus hook and keeps your verses.</p>
+  <button id="suggestHooks">Suggest 5 hooks</button>
+  <div id="hookChoices" class="presets"></div>
+  <label>Chorus choices</label>
+  <button id="makeChoruses">Generate 3 choruses</button>
+  <div id="chorusChoices"></div>
+</section>
+
+<section class="studio" id="studio-timeline"><div class="studioHead"><b>LYRIC TIMELINE</b><button data-close>Close</button></div>
+  <p class="small">Tap a section to jump. Insert adds a labeled block at the cursor.</p>
+  <div class="presets">
+    <button data-ins="Intro">+ Intro</button><button data-ins="Verse">+ Verse</button><button data-ins="Pre-Chorus">+ Pre</button>
+    <button data-ins="Chorus">+ Chorus</button><button data-ins="Bridge">+ Bridge</button><button data-ins="Breakdown">+ Breakdown</button><button data-ins="Outro">+ Outro</button>
+  </div>
+  <div id="timeline"></div>
+</section>
+
+<section class="studio" id="studio-compose"><div class="studioHead"><b>COMPOSITION LAB</b><button data-close>Close</button></div>
+  <div class="grid2">
+    <div><label>Key</label><select id="compKey"><option>C</option><option>C#</option><option>D</option><option>Eb</option><option>E</option><option>F</option><option>F#</option><option>G</option><option>Ab</option><option>A</option><option>Bb</option><option>B</option></select></div>
+    <div><label>Scale</label><select id="compScale"><option>Minor</option><option>Major</option><option>Dorian</option><option>Mixolydian</option><option>Harmonic minor</option><option>Pentatonic minor</option></select></div>
+  </div>
+  <label>Progression</label>
+  <select id="compProg"><option>i – VI – III – VII</option><option>I – V – vi – IV</option><option>i – iv – v – i</option><option>vi – IV – I – V</option><option>i – VII – VI – VII</option><option>I – vi – IV – V</option></select>
+  <label>BPM</label><input id="compBpm" type="number" value="96" min="60" max="180">
+  <button id="applyComp">Apply composition DNA</button>
+  <pre id="compOut" class="card" style="margin-top:8px"></pre>
+</section>
+
+<section class="studio" id="studio-rhythm"><div class="studioHead"><b>RHYTHM MACHINE</b><button data-close>Close</button></div>
+  <div class="grid2">
+    <div><label>Groove</label><select id="groove"><option>Four on the floor</option><option>Half-time industrial</option><option>Boom-bap</option><option>Trap hats</option><option>Ballad pocket</option><option>Shuffle</option></select></div>
+    <div><label>Swing</label><select id="swing"><option>Straight</option><option>Light swing</option><option>Heavy swing</option></select></div>
+  </div>
+  <label>Kick pattern</label><input id="kick" value="1 . . . 1 . . 1">
+  <label>Snare / clap</label><input id="snare" value=". . 1 . . . 1 .">
+  <button id="applyRhythm">Apply rhythm DNA</button>
+  <pre id="rhythmOut" class="card" style="margin-top:8px"></pre>
+</section>
+
+<section class="studio" id="studio-melody"><div class="studioHead"><b>MELODY DESIGNER</b><button data-close>Close</button></div>
+  <div class="grid2">
+    <div><label>Contour</label><select id="contour"><option>Rise into the chorus</option><option>Falling verse, lifted hook</option><option>Narrow motif, big leap</option><option>Call and answer</option></select></div>
+    <div><label>Register</label><select id="register"><option>Mid</option><option>Low intimate</option><option>High belt</option><option>Octave jump on hook</option></select></div>
+  </div>
+  <label>Motif (solfege or notes)</label><input id="motif" value="do mi sol la sol mi">
+  <button id="applyMelody">Apply melody DNA</button>
+  <pre id="melodyOut" class="card" style="margin-top:8px"></pre>
+</section>
+
+<section class="studio" id="studio-vocals"><div class="studioHead"><b>VOCAL PERFORMANCE</b><button data-close>Close</button></div>
+  <div class="grid2">
+    <div><label>Delivery</label><select id="delivery"><option>Close and breathy</option><option>Spoken verse, sung hook</option><option>Belted chorus</option><option>Stacked harmonies</option><option>Group chant</option></select></div>
+    <div><label>Ad-libs</label><select id="adlibs"><option>None</option><option>Echo tails</option><option>Answer phrases</option><option>Gang shouts</option></select></div>
+  </div>
+  <button id="applyVocals">Apply vocal DNA</button>
+  <pre id="vocalOut" class="card" style="margin-top:8px"></pre>
+</section>
+
+<section class="studio" id="studio-arrange"><div class="studioHead"><b>ARRANGEMENT</b><button data-close>Close</button></div>
+  <p class="small">Tap cells to toggle layers. Apply writes the map into song notes.</p>
+  <div class="presets"><button id="arrAuto">Auto</button><button id="arrStrip">Strip verses</button><button id="arrBuild">Build finale</button><button id="applyArr">Apply arrangement DNA</button></div>
+  <div id="matrix"></div>
+  <pre id="arrOut" class="card" style="margin-top:8px"></pre>
+</section>
+
+<section class="studio" id="studio-styles"><div class="studioHead"><b>STYLE LIBRARY</b><button data-close>Close</button></div>
+  <div id="styleLib" class="grid2"></div>
+</section>
+
+<section class="studio" id="studio-versions"><div class="studioHead"><b>VERSION TREE</b><button data-close>Close</button></div>
+  <p class="small">Edits and snapshots stay in this browser. Restore does not delete the list.</p>
+  <div class="presets"><button id="snapNow">Snapshot now</button><button id="exportJson">Backup JSON</button><button id="importJson">Restore JSON</button></div>
+  <input id="jsonFile" type="file" accept=".json" hidden>
+  <div id="versionList"></div>
+  <div class="grid2" style="margin-top:8px">
+    <pre id="cmpOld" class="card"></pre>
+    <pre id="cmpNew" class="card"></pre>
+  </div>
+</section>
+
+<section class="studio" id="studio-forge"><div class="studioHead"><b>MASTER SONG FORGE</b><button data-close>Close</button></div>
+  <div class="grid3" id="forgeStats"></div>
+  <pre id="forgeManifest" class="card" style="margin-top:8px;max-height:40vh;overflow:auto"></pre>
+  <div class="presets"><button id="forgeAudit">Audit</button><button id="forgeExport">Export project</button><button id="forgeCopy">Copy manifest</button></div>
+  <pre id="forgeCheck" class="card" style="margin-top:8px"></pre>
+</section>
+
+
+<section class="studio" id="studio-story"><div class="studioHead"><b>STORY DETAILS</b><button data-close>Close</button></div>
+  <p class="small">Short phrases. They get woven into verse 1 and the bridge when you write the song.</p>
+  <label>Who or what connects the song?</label><input id="storyRelationship" maxlength="100" placeholder="two people growing old together">
+  <label>Place</label><input id="storyPlace" maxlength="100" placeholder="kitchen after midnight">
+  <label>Memory</label><input id="storyMemory" maxlength="140" placeholder="laughing through the tears">
+  <label>What made it hard?</label><input id="storyStruggle" maxlength="140">
+  <label>Keepsake</label><input id="storyKeepsake" maxlength="100" placeholder="your coat beside the door">
+  <label>Promise</label><input id="storyPromise" maxlength="100" placeholder="I still choose you">
+  <label>Ending</label><input id="storyEnding" maxlength="140">
+  <div class="presets"><button data-story="love">Love through the years</button><button data-story="survival">Starting over</button><button data-story="goodbye">Gentle goodbye</button><button id="clearStory">Clear</button></div>
+  <label>Song notes</label><textarea id="songNotes" rows="6" maxlength="6000" placeholder="Production DNA and writing notes land here."></textarea>
+  <label>Rhyme desk</label>
+  <div class="row"><input id="rhymeWord" placeholder="home, rain, light"><button id="findRhymes" type="button">Find rhymes</button></div>
+  <p id="rhymeResults" class="small"></p>
+</section>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id), pick=a=>a[Math.floor(Math.random()*a.length)];
+const banks={
+love:{titles:['You Are My Way Home','Stay Until the Morning','A Light I Know','Every Road to You','Close Enough to Forever','The Quiet Between Us'],verses:[['Your coat is hanging by the door','My heart keeps asking nothing more','The kettle sings, the windows glow','You make a place the storms don’t know'],['I used to count the empty chairs','And leave my wishes on the stairs','You walked in softly, spoke my name','The room was never quite the same'],['We talk in circles after dark','You find the shelter in my heart','No perfect words, no grand parade','Just all the little things that stayed'],['The city rushes past our street','I slow my steps to match your feet','The world can turn its lights down low','Your hand is all I need to know'],['I keep the notes you leave behind','Small paper doors into your mind','A crooked heart, a coffee stain','A little sun against the rain'],['You saw the days I couldn’t stand','And never asked a different hand','You let the silence take its time','Then put your laughter next to mine']],chorus:[['If every road forgets my name','Your voice will call me back again','Let every restless river roam','Beside you I am home'],['Stay when the sky forgets its blue','I have a thousand dawns for you','No borrowed light, no distant throne','I want the life we call our own'],['I choose you in the quiet days','Beyond the fire, beyond the praise','When all the louder promises fall','Your little voice is worth them all']],bridges:[['We don’t need a perfect sky','Or all the reasons answered why','Just leave a little room for two','I’ll keep a little light for you'],['When silver gathers in our hair','I hope the same old chair is there','And you still steal my sleeve at night','And I still turn to hold you tight']]},
+heartbreak:{titles:['The Space You Left','Different Names for Goodbye','Your Side of the Room','Almost Was Enough','Love in Past Tense'],verses:[['Your cup is clean beside the sink','I leave it there and try to think','How little things can weigh so much','How empty rooms remember touch'],['I took the long way past our street','The rain was keeping time with me','The corner store has changed its sign','I wish the heart could change as fine'],['The morning comes without your shoes','No little argument to lose','I make the bed, I leave your side','As if the sheets could turn the tide'],['I read the words I never sent','And wonder where the hours went','We didn’t break in one loud sound','We put our little pieces down']],chorus:[['I loved you in the present tense','Now every word is a defense','I let you go, I let it ache','Some things are real and still can break'],['You left a silence in the hall','I hear it louder than it all','I won’t pretend the hurt is gone','But I can hurt and still move on'],['No villain waits behind the door','We wanted different kinds of more','The love was true, the road was wrong','I leave the ending in this song']],bridges:[['I won’t erase the days we had','Or paint the good ones only bad','I take the lesson, leave the blame','And learn to answer my own name'],['One day your name will just be sound','No sudden drop, no shaking ground','Until that day I’ll let it rain','And keep on living through the pain']]},
+survival:{titles:['Still Here','Let the Old Dirt Fall Away','One More Morning','My Name Is Mine','Wearing a Different Name'],verses:[['The weight left fingerprints on me','I carried what you couldn’t see','But in the dust beneath my shoes','A road remained that I could choose'],['I built a shelter out of scraps','Of folded hope and broken maps','No shining road, no easy start','Just stubborn blood and beating heart'],['I thought the night would never end','Then heard the morning turn the bend','A little light across the floor','Enough to reach the next closed door'],['I lost some words along the way','But kept the ones I need today','The scars can speak, I let them speak','They do not make my future weak']],chorus:[['Still breathing, still becoming','Hear that distant morning humming','I take the step, I take the day','And let the old dirt fall away'],['I’m not saying it don’t hurt','I’m planting flowers in the dirt','I bend, I shake, I rise again','This road is mine until the end'],['My name is mine, my voice is too','There’s more than wreckage coming through','I won’t be flawless, I’ll be here','One heartbeat louder than the fear']],bridges:[['I don’t need to win it all','To stand up after one more fall','A smaller step can still be brave','A little light is worth the save'],['The past can knock against the glass','I watch it come, I let it pass','I keep the key, I keep the room','And give tomorrow space to bloom']]},
+dark:{titles:['Under the Static','A Door Made of Fear','The Velvet Machine','Midnight Wears My Face','A Thousand Shadows'],verses:[['The elevator hums my name','Each empty floor repeats the same','A flicker writes across the wall','A city waiting for a call'],['I count the teeth inside the clock','A velvet key, a rusted lock','The corridor begins to bend','Where every beginning wears an end'],['The neon drips into the drain','The wires learn to speak like rain','A paper crown, a borrowed face','A shadow standing in my place'],['The mirror keeps a second room','A flower folds inside the gloom','I touch the glass, the glass stays cold','Some stories never grow too old']],chorus:[['Under the static, under the skin','Let the imaginary night begin','Turn up the pulse, turn down the sun','A thousand shadows move as one'],['The door is dark, the door is wide','I leave my fear on the other side','A beat of iron, a breath of flame','I walk away with my own name'],['Hear the gears beneath the floor','Every echo asks for more','I cut the noise, I keep the sound','And set my feet on solid ground']],bridges:[['This is a stage of light and smoke','A midnight tale the speakers spoke','The curtains close, the shadows part','The dawn returns into the heart'],['A little silence breaks the spell','A human voice beyond the bell','I lift my eyes, the room is clear','The music ends, and I am here']]},
+celebration:{titles:['Turn the Morning Up','All the Windows Open','We Brought the Sunshine','Good Trouble Tonight','A Little Louder'],verses:[['The kitchen radio is loud','We dance until we draw a crowd','The toast is burnt, the coffee’s sweet','The whole day moves beneath our feet'],['A crooked hat, a painted sign','You laugh and put your hand in mine','We’ve got no perfect place to go','Just every street we want to know'],['The neighbors lean across the rail','We swap a joke, we swap a tale','A little music fills the square','There’s room enough for everyone there'],['I shake the dust out of my coat','And find a half-forgotten note','It says to make a little noise','And leave a little room for joy']],chorus:[['Turn the morning up, let it play','We’ve got a little life today','Clap your hands and take your time','The ordinary starts to shine'],['Bring your tired heart along','There’s a place inside this song','We don’t need a perfect day','To laugh and let the music stay'],['A little louder, a little light','We put the stars back in tonight','No grand occasion, just us here','A little joy is reason clear']],bridges:[['The good can be a little thing','A kitchen floor, a chance to sing','I keep it close, I let it grow','And share the little light I know']]},
+space:{titles:['Beyond the Last Blue Light','The Quiet Star','Meridian Calling','Gardens on the Moon','A Map of Tomorrow'],verses:[['The cabin glass is cold and clear','The final coastline disappears','We pack a seed, we pack a song','A little home to take along'],['The engine counts the miles in light','A silver seam across the night','The captain draws a careful line','Between the stars and borrowed time'],['An empty station turns below','Its garden holds a sleeping glow','We open doors with gentle hands','And listen to the silent lands'],['A distant world begins to rise','Its rings like ribbons in the skies','We leave our names inside a chart','And keep the wonder in our hearts']],chorus:[['Beyond the last blue light we go','To places only stories know','A thousand suns, a single spark','We carry home across the dark'],['Meridian calling, signal clear','We’re far away, but love is here','The stars are wide, the ship is small','We make a home between them all'],['Plant a garden on the moon','Let the quiet learn a tune','Every journey, every mile','Needs a little human smile']],bridges:[['No map can make the distance kind','We leave some easy roads behind','But every hand upon this wheel','Can keep a fragile future real']]}}
+;
+const genres={'Industrial rock':'Heavy distorted guitars, mechanical percussion, deep pulsing bass, tense verses, explosive melodic chorus, 96 BPM','Pop':'Bright modern pop, crisp drums, warm synths, strong melodic hook, layered chorus harmonies, 112 BPM','Country':'Contemporary country, acoustic guitar, warm electric guitar, steady drums, intimate storytelling, 88 BPM','Hip-hop':'Melodic hip-hop, punchy drums, deep bass, rhythmic spoken verses, sung hook, 90 BPM','R&B':'Smooth R&B, warm electric piano, gentle syncopated drums, expressive vocals, rich harmonies, 76 BPM','Acoustic ballad':'Intimate acoustic guitar and piano, restrained percussion, close expressive vocals, gradual emotional build, 72 BPM','Cinematic anthem':'Cinematic drums, sweeping strings, powerful vocal melody, spacious verses, triumphant chorus, 84 BPM','Electronic / dance':'Driving electronic dance, pulsing synth bass, bright arpeggios, four-on-the-floor drums, melodic chorus, 124 BPM','Alternative rock':'Wide guitars, live drums, dynamic quiet-loud contrast, emotional lead vocal, memorable chorus, 102 BPM','Dark synthwave':'Nocturnal analog synths, gated drums, deep bass pulse, cinematic tension, 94 BPM','Industrial hip-hop':'Distorted percussion, sub bass, metallic textures, rhythmic verses, massive chant hook, 92 BPM','Orchestral rock':'Electric guitars, cinematic strings, thunderous drums, dramatic build, soaring chorus, 86 BPM','Dream pop':'Hazy guitars, soft synth layers, floating drums, intimate vocal, luminous chorus, 98 BPM'};
+const themeMap={rage:'survival',dream:'space',story:'love',mystery:'dark',redemption:'survival',nightlife:'celebration'};
+let saved=[], current=null, undoStack=[];
+try{const x=JSON.parse(localStorage.getItem('echo.songwriter.v3')); if(Array.isArray(x)) saved=x.slice(0,24)}catch(e){}
+function detect(t){t=(t||'').toLowerCase(); if(/heartbreak|goodbye|breakup|left me|missing/.test(t)) return 'heartbreak'; if(/surviv|starting over|still here|fight|dirt/.test(t)) return 'survival'; if(/dark|shadow|static|machine/.test(t)) return 'dark'; if(/space|star|moon|galaxy/.test(t)) return 'space'; if(/party|joy|dance|sunshine|celebrat/.test(t)) return 'celebration'; return 'love'}
+function settings(){return {idea:$('idea').value.trim(),theme:$('theme').value,genre:$('genre').value,mood:$('mood').value,voice:$('voice').value,hook:$('hook').value.trim(),dedication:$('dedication').value.trim(),length:$('length').value,form:$('form').value,density:$('lyricDensity').value,hookForce:$('hookForce').value,ending:$('endingMode').value,energy:$('energy').value}}
+function themeOf(s){let t=s.theme==='auto'?detect(s.idea):s.theme; if(!banks[t]) t=themeMap[t]||'love'; return t}
+let usedLines=[];
+function storyBits(){
+  return ['storyPlace','storyMemory','storyKeepsake','storyStruggle','storyRelationship','storyPromise','storyEnding']
+    .map(id=>$(id)?.value.trim()).filter(Boolean);
+}
+function ideaWords(s){
+  const stop=new Set('a an the and or to of in on for with my your our that this it is was be'.split(' '));
+  return (s.idea||'').toLowerCase().replace(/[^a-z0-9\s']/g,'').split(/\s+/).filter(w=>w.length>3 && !stop.has(w)).slice(0,4);
+}
+function takeLines(pool,n){
+  const fresh=pool.filter(l=>!usedLines.includes(l));
+  const bag=(fresh.length>=n?fresh:pool).slice().sort(()=>Math.random()-.5);
+  const out=[];
+  for(const line of bag){
+    if(out.length>=n) break;
+    if(!out.includes(line)) out.push(line);
+  }
+  usedLines.push(...out);
+  return out;
+}
+function weave(line,s,i){
+  const bits=storyBits(), words=ideaWords(s);
+  if(i===0 && s.dedication) return s.dedication+', '+line.charAt(0).toLowerCase()+line.slice(1);
+  if(bits.length && i===1) return bits[0].replace(/\.$/,'');
+  if(bits.length>1 && i===2) return bits[1].replace(/\.$/,'');
+  if(words.length && i===3 && !line.toLowerCase().includes(words[0])) return line.replace(/\b(the|a|my|your)\b/i, words[0]);
+  return line;
+}
+function sectionText(name,s,theme,title){
+  const b=banks[theme];
+  const n=s.density==='Lean / punchy'?3:s.density==='Dense / detailed'?6:4;
+  let lines;
+  if(name.startsWith('Verse')) lines=takeLines(b.verses.flat(), n).map((l,i)=>weave(l,s,i));
+  else if(name==='Bridge'){
+    lines=takeLines((b.bridges||b.verses).flat(), Math.min(4,n));
+    if($('storyPromise')?.value) lines[0]=$('storyPromise').value.trim();
+    if($('storyEnding')?.value && name!=='Bridge') lines[lines.length-1]=$('storyEnding').value.trim();
+  } else {
+    lines=takeLines(b.chorus.flat(), 3);
+    lines.unshift(title);
+    if(s.hookForce==='Huge / repetitive') lines.push(title);
+    if(s.hookForce!=='Subtle') lines.push(title);
+  }
+  if(s.form==='Call & response' && /Chorus/.test(name)) lines=lines.map((l,i)=>(i%2?'[Response] ':'[Lead] ')+l);
+  if(s.form==='Rhythmic chant' && /Chorus/.test(name)) lines=[title,title,...lines.slice(1,3),title];
+  return lines.join('\n');
+}
+function compose(s){
+  usedLines=[];
+  const theme=themeOf(s);
+  const title=s.hook||pick(banks[theme].titles);
+  const chorus=sectionText('Chorus',s,theme,title);
+  const sections=['[Verse 1]\n'+sectionText('Verse 1',s,theme,title)];
+  if(s.form==='Verse / pre-chorus / chorus') sections.push('[Pre-Chorus]\n'+takeLines(banks[theme].verses.flat(),2).join('\n'));
+  sections.push('[Chorus]\n'+chorus);
+  if(s.length!=='Short song'){
+    sections.push('[Verse 2]\n'+sectionText('Verse 2',s,theme,title),'[Chorus]\n'+chorus,'[Bridge]\n'+sectionText('Bridge',s,theme,title));
+    let final=chorus;
+    if(s.ending==='Final punch line') final=chorus+'\n'+($('storyEnding')?.value.trim()||title);
+    if(s.ending==='Open ending') final=chorus.split('\n').slice(0,-1).join('\n');
+    if(s.length==='Extended song') sections.push('[Verse 3]\n'+sectionText('Verse 3',s,theme,title),'[Chorus]\n'+chorus);
+    sections.push('[Final Chorus]\n'+final,'[Outro]\n'+title);
+  } else sections.push('[Outro]\n'+title);
+  const style=(genres[s.genre]||'')+'. '+s.mood+' mood. '+s.voice+'. Theme: '+theme+'. '+(s.idea?'Concept: '+s.idea+'. ':'')+'Energy: '+s.energy+'.';
+  return {title,theme,settings:s,lyrics:sections.join('\n\n'),style,date:new Date().toLocaleString()};
+}
+function status(t){$('status').textContent=t}
+function count(){const t=$('lyrics').value.trim(); $('count').textContent=(t?t.split(/\s+/).length:0)+' words'}
+function pushUndo(){undoStack.push($('lyrics').value); if(undoStack.length>30) undoStack.shift()}
+function show(song){pushUndo(); current=song; $('songTitle').textContent=song.title; $('lyrics').value=song.lyrics; $('stylePrompt').textContent=song.style; if(song.settings?.hook) $('hook').value=song.settings.hook; count(); status('Song ready. Edit any line, or open a studio from the top bar.'); try{localStorage.setItem('echo.songwriter.draft.v3', JSON.stringify(song))}catch(e){}}
+function sync(){if(current){current.lyrics=$('lyrics').value; current.title=$('songTitle').textContent}}
+function history(){$('history').replaceChildren(); if(!saved.length){$('history').textContent='No saved songs yet.'; return} saved.forEach(s=>{const b=document.createElement('button'); b.textContent=s.title+' · '+s.date; b.onclick=()=>show(JSON.parse(JSON.stringify(s))); $('history').append(b)})}
+async function copy(t){try{await navigator.clipboard.writeText(t); status('Copied.')}catch(e){status('Clipboard blocked — select the lyrics and copy.')}}
+$('generate').onclick=()=>show(compose(settings()));
+$('newVersion').onclick=()=>show(compose(settings()));
+$('lyrics').oninput=()=>{sync(); count()};
+$('copy').onclick=()=>copy($('lyrics').value);
+$('copyStyle').onclick=()=>copy($('stylePrompt').textContent);
+$('saveSong').onclick=()=>{sync(); if(!current) return; saved.unshift(JSON.parse(JSON.stringify(current))); saved=saved.slice(0,24); localStorage.setItem('echo.songwriter.v3', JSON.stringify(saved)); status('Saved. Latest 24 stay in this browser.'); history()};
+$('clearHistory').onclick=()=>{saved=[]; localStorage.removeItem('echo.songwriter.v3'); history(); status('Saved list cleared.')};
+$('download').onclick=()=>{sync(); const text=current.title+'\n\nSTYLE\n'+current.style+'\n\nNOTES\n'+($('songNotes').value||'')+'\n\n'+current.lyrics; const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'})); a.download=(current.title||'song').replace(/[^\w]+/g,'_').slice(0,50)+'.txt'; a.click()};
+$('rewrite').onclick=()=>{sync(); const name=$('section').value; const marker='['+name+']'; const parts=current.lyrics.split(/\n\n(?=\[)/); if(!parts.some(p=>p.startsWith(marker))){status(name+' is not in this song.'); return} pushUndo(); const text=sectionText(name,current.settings||settings(),current.theme,current.title); current.lyrics=parts.map(p=>p.startsWith(marker)?marker+'\n'+text:p).join('\n\n'); $('lyrics').value=current.lyrics; count(); status(name+' rewritten.')};
+$('undoSong').onclick=()=>{const v=undoStack.pop(); if(v==null){status('Nothing to undo.'); return} $('lyrics').value=v; sync(); count(); status('Undone.')};
+$('extendSong').onclick=()=>{sync(); pushUndo(); const s=current.settings||settings(); const theme=current.theme||themeOf(s); const extra='\n\n[Verse 3]\n'+sectionText('Verse 3',s,theme,current.title)+'\n\n[Chorus]\n'+sectionText('Chorus',s,theme,current.title); current.lyrics+=extra; $('lyrics').value=current.lyrics; count(); status('Extended with another verse and chorus.')};
+const presets={love:['A love that feels like coming home','Tender','Acoustic ballad'],heartbreak:['Learning to live after goodbye','Bittersweet','R&B'],survival:['Still here, starting over after the storm','Defiant','Industrial rock'],dark:['A thousand shadows beneath the static','Dark','Industrial rock'],celebration:['Dancing in the kitchen on an ordinary morning','Joyful','Pop'],space:['A starship carrying a garden across the galaxy','Hopeful','Cinematic anthem'],rage:['Breaking through the noise and taking my name back','Furious','Industrial hip-hop'],dream:['Walking through a city that only exists while I sleep','Dreamlike','Dream pop']};
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{const p=presets[b.dataset.preset]; $('theme').value=themeMap[b.dataset.preset]||b.dataset.preset; $('idea').value=p[0]; $('mood').value=p[1]; $('genre').value=p[2]; $('hook').value=''; show(compose(settings()))});
+const packs={neon:['Dark synthwave','Haunting','A neon vow under broken streetlights'],intimate:['R&B','Tender','A kitchen light and a voice that stays'],stadium:['Cinematic anthem','Triumphant','A name shouted back by the room'],haunted:['Dark synthwave','Haunting','A door that answers in the wrong voice'],road:['Alternative rock','Defiant','Miles of dark and one headlight'],club:['Electronic / dance','Joyful','Heat, bass, and a hook that will not leave']};
+document.querySelectorAll('[data-pack]').forEach(b=>b.onclick=()=>{const p=packs[b.dataset.pack]; $('genre').value=p[0]; $('mood').value=p[1]; $('idea').value=p[2]; show(compose(settings()))});
+$('surprise').onclick=()=>{const t=pick(Object.keys(presets)); const p=presets[t]; $('theme').value=themeMap[t]||t; $('idea').value=p[0]; $('mood').value=p[1]; $('genre').value=pick(Object.keys(genres)); show(compose(settings()))};
+$('engineRaw').onclick=()=>{$('lyricDensity').value='Lean / punchy'; $('hookForce').value='Strong'; $('energy').value='Relentless'; show(compose(settings()))};
+$('engineCinematic').onclick=()=>{$('genre').value='Cinematic anthem'; $('lyricDensity').value='Dense / detailed'; $('energy').value='Slow build'; show(compose(settings()))};
+$('engineHook').onclick=()=>{$('hookForce').value='Huge / repetitive'; $('form').value='Rhythmic chant'; show(compose(settings()))};
+$('engineStory').onclick=()=>{$('lyricDensity').value='Dense / detailed'; $('form').value='Verse / pre-chorus / chorus'; $('endingMode').value='Resolve'; openStudio('story')};
+$('batchThree').onclick=()=>{const box=$('batchChoices'); box.replaceChildren(); const s=settings(); for(let i=0;i<3;i++){const song=compose(s); const b=document.createElement('button'); b.textContent='Draft '+(i+1)+' · '+song.title; b.onclick=()=>show(song); box.append(b)} $('batchPanel').hidden=false; status('Three drafts ready.')};
+
+function openStudio(name){document.querySelectorAll('.studio').forEach(s=>s.classList.remove('open')); const el=$('studio-'+name); if(el){el.classList.add('open'); if(name==='timeline') renderTimeline(); if(name==='arrange') renderMatrix(); if(name==='styles') renderStyles(); if(name==='versions') renderVersions(); if(name==='forge') renderForge(); if(name==='compose') previewComp()}}
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openStudio(b.dataset.open));
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.studio').classList.remove('open'));
+
+function showTab(which){ $('songStudio').hidden=which!=='song'; $('chatStudio').hidden=which!=='chat'; $('herbStudio').hidden=which!=='herb'; $('songTab').classList.toggle('active',which==='song'); $('chatTab').classList.toggle('active',which==='chat'); $('herbTab').classList.toggle('active',which==='herb'); document.querySelectorAll('.studio').forEach(s=>s.classList.remove('open')) }
+$('songTab').onclick=()=>showTab('song'); $('chatTab').onclick=()=>showTab('chat'); $('herbTab').onclick=()=>showTab('herb');
+
+$('suggestHooks').onclick=()=>{const theme=themeOf(settings()); const box=$('hookChoices'); box.replaceChildren(); banks[theme].titles.forEach(t=>{const b=document.createElement('button'); b.textContent=t; b.onclick=()=>{$('hook').value=t; if(current){current.title=t; $('songTitle').textContent=t} status('Hook set: '+t)}; box.append(b)})};
+$('makeChoruses').onclick=()=>{const s=settings(), theme=themeOf(s), box=$('chorusChoices'); box.replaceChildren(); for(let i=0;i<3;i++){const title=$('hook').value.trim()||pick(banks[theme].titles); const text=sectionText('Chorus',s,theme,title); const b=document.createElement('button'); b.textContent='Chorus '+(i+1); b.onclick=()=>{sync(); pushUndo(); current.lyrics=current.lyrics.replace(/\[Chorus\][\s\S]*?(?=\n\n\[|$)/, '[Chorus]\n'+text); $('lyrics').value=current.lyrics; status('Chorus applied.')}; const pre=document.createElement('pre'); pre.className='card'; pre.textContent=text; box.append(b,pre)}};
+
+function sections(){const t=$('lyrics').value, h=[...t.matchAll(/^\s*\[([^\]]+)\]/gm)]; return h.map((m,i)=>({name:m[1].trim(),start:m.index,end:i+1<h.length?h[i+1].index:t.length}))}
+function renderTimeline(){const box=$('timeline'); box.replaceChildren(); const a=sections(); if(!a.length){box.textContent='No [Section] labels yet.'; return} a.forEach(x=>{const b=document.createElement('button'); const words=$('lyrics').value.slice(x.start,x.end).trim().split(/\s+/).length; b.textContent=x.name+' · '+words+' words'; b.style.display='block'; b.style.width='100%'; b.style.textAlign='left'; b.style.margin='4px 0'; b.onclick=()=>{$('lyrics').focus(); $('lyrics').setSelectionRange(x.start,x.start); closeStudios()}; box.append(b)})}
+function closeStudios(){document.querySelectorAll('.studio').forEach(s=>s.classList.remove('open'))}
+document.querySelectorAll('[data-ins]').forEach(b=>b.onclick=()=>{const ta=$('lyrics'), p=ta.selectionStart??ta.value.length; const block=(ta.value.slice(0,p).endsWith('\n')?'':'\n')+'\n['+b.dataset.ins+']\n\n'; ta.value=ta.value.slice(0,p)+block+ta.value.slice(p); ta.dispatchEvent(new Event('input')); renderTimeline(); status(b.dataset.ins+' inserted.')});
+
+const scales={Minor:['i','ii°','III','iv','v','VI','VII'],Major:['I','ii','iii','IV','V','vi','vii°']};
+function previewComp(){const txt='COMPOSITION DNA\nKey: '+$('compKey').value+' '+$('compScale').value+'\nBPM: '+$('compBpm').value+'\nProgression: '+$('compProg').value+'\nUse the progression under the verses and widen it on the chorus.'; $('compOut').textContent=txt}
+function addNote(block){const el=$('songNotes'); el.value=((el.value?el.value+'\n\n':'')+block).trim()}
+$('applyComp').onclick=()=>{previewComp(); addNote($('compOut').textContent); status('Composition DNA added to notes.')};
+$('applyRhythm').onclick=()=>{const txt='RHYTHM DNA\nGroove: '+$('groove').value+'\nSwing: '+$('swing').value+'\nKick: '+$('kick').value+'\nSnare: '+$('snare').value+'\nBPM: '+$('compBpm').value; $('rhythmOut').textContent=txt; addNote(txt); status('Rhythm DNA added to notes.')};
+$('applyMelody').onclick=()=>{const txt='MELODY DNA\nContour: '+$('contour').value+'\nRegister: '+$('register').value+'\nMotif: '+$('motif').value+'\nRepeat the motif at the start of each chorus.'; $('melodyOut').textContent=txt; addNote(txt); status('Melody DNA added to notes.')};
+$('applyVocals').onclick=()=>{const txt='VOCAL PERFORMANCE DNA\nLead: '+$('voice').value+'\nDelivery: '+$('delivery').value+'\nAd-libs: '+$('adlibs').value; $('vocalOut').textContent=txt; addNote(txt); status('Vocal DNA added to notes.')};
+
+const layers=['DRUMS','BASS','RHYTHM','LEAD','SYNTH','ATMOS','PERC','FX','BVX','DRONE'];
+let matrix=[];
+function renderMatrix(){const secs=sections(); if(!secs.length){$('matrix').textContent='Add sections first.'; return} if(matrix.length!==layers.length || matrix[0].length!==secs.length) matrix=layers.map((_,r)=>secs.map(s=>/chorus|final/i.test(s.name)?1:(r<3?1:0))); const box=$('matrix'); box.replaceChildren(); box.style.gridTemplateColumns='120px repeat('+secs.length+',1fr)'; const head=document.createElement('div'); head.textContent='LAYER'; box.append(head); secs.forEach(s=>{const d=document.createElement('div'); d.textContent=s.name; d.style.fontSize='10px'; box.append(d)}); layers.forEach((name,r)=>{const lab=document.createElement('div'); lab.textContent=name; lab.style.fontSize='10px'; box.append(lab); secs.forEach((_,c)=>{const b=document.createElement('button'); b.className='cell'+(matrix[r][c]?' on':''); b.textContent=matrix[r][c]?'ON':'—'; b.onclick=()=>{matrix[r][c]^=1; renderMatrix()}; box.append(b)})}); $('arrOut').textContent=secs.map((s,c)=>'['+s.name+']\n'+layers.filter((_,r)=>matrix[r][c]).map(x=>'• '+x).join('\n')).join('\n\n')}
+$('arrAuto').onclick=()=>{matrix=[]; renderMatrix()};
+$('arrStrip').onclick=()=>{sections().forEach((s,c)=>{if(/verse/i.test(s.name)) [3,6,8].forEach(r=>{if(matrix[r]) matrix[r][c]=0})}); renderMatrix()};
+$('arrBuild').onclick=()=>{sections().forEach((s,c)=>{if(/final|chorus/i.test(s.name)) matrix.forEach(r=>r[c]=1)}); renderMatrix()};
+$('applyArr').onclick=()=>{const txt='ARRANGEMENT DNA\n'+$('arrOut').textContent; addNote(txt); status('Arrangement DNA added to notes.')};
+
+function renderStyles(){const box=$('styleLib'); if(box.childElementCount) return; Object.entries(genres).forEach(([name,desc])=>{const b=document.createElement('button'); b.className='card'; b.style.textAlign='left'; b.innerHTML='<b>'+name+'</b><br><span class="small">'+desc+'</span>'; b.onclick=()=>{$('genre').value=name; $('stylePrompt').textContent=desc+'. '+$('mood').value+' mood. '+$('voice').value+'.'; if(current) current.style=$('stylePrompt').textContent; status(name+' selected.'); closeStudios()}; box.append(b)})}
+
+const VKEY='echoGods.versions.v3';
+function versions(){try{return JSON.parse(localStorage.getItem(VKEY)||'[]')}catch(e){return []}}
+function renderVersions(){const box=$('versionList'); box.replaceChildren(); const a=versions(); if(!a.length){box.textContent='No snapshots yet.'; return} a.slice().reverse().forEach(v=>{const b=document.createElement('button'); b.textContent=new Date(v.time).toLocaleString()+' · '+(v.title||'Untitled')+' · '+((v.lyrics||'').trim().split(/\s+/).filter(Boolean).length)+' words'; b.onclick=()=>{$('cmpOld').textContent=v.lyrics||''; $('cmpNew').textContent=$('lyrics').value; if(confirm('Restore this version into the editor?')){pushUndo(); $('lyrics').value=v.lyrics||''; $('songTitle').textContent=v.title||'Untitled'; if(v.notes!=null) $('songNotes').value=v.notes; sync(); count(); status('Version restored. Previous text is in Undo.')}}; box.append(b)})}
+function snapshot(){const a=versions(); a.push({time:Date.now(),title:$('songTitle').textContent,lyrics:$('lyrics').value,notes:$('songNotes').value,hook:$('hook').value,style:$('stylePrompt').textContent}); localStorage.setItem(VKEY, JSON.stringify(a.slice(-30))); renderVersions(); status('Snapshot saved.')}
+$('snapNow').onclick=snapshot;
+$('saveEdit').onclick=snapshot;
+$('compareBtn').onclick=()=>{openStudio('versions'); const a=versions(); $('cmpOld').textContent=a.length?a[a.length-1].lyrics:'No earlier snapshot.'; $('cmpNew').textContent=$('lyrics').value};
+$('exportJson').onclick=()=>{const data={format:'ECHO_GODS_BACKUP_V3',saved:Date.now(),title:$('songTitle').textContent,lyrics:$('lyrics').value,idea:$('idea').value,hook:$('hook').value,notes:$('songNotes').value,style:$('stylePrompt').textContent,settings:settings(),versions:versions(),songs:saved}; const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})); a.download='echo_gods_backup.json'; a.click()};
+$('importJson').onclick=()=>$('jsonFile').click();
+$('jsonFile').onchange=async e=>{const f=e.target.files?.[0]; if(!f) return; try{const d=JSON.parse(await f.text()); if($('lyrics')) $('lyrics').value=d.lyrics||''; if($('songTitle')) $('songTitle').textContent=d.title||'Untitled'; if($('idea')) $('idea').value=d.idea||''; if($('hook')) $('hook').value=d.hook||''; if($('songNotes')) $('songNotes').value=d.notes||''; if($('stylePrompt')) $('stylePrompt').textContent=d.style||''; if(Array.isArray(d.versions)) localStorage.setItem(VKEY, JSON.stringify(d.versions.slice(-30))); if(Array.isArray(d.songs)){saved=d.songs; localStorage.setItem('echo.songwriter.v3', JSON.stringify(saved)); history()} status('Backup restored.'); renderVersions()}catch(err){alert('That file is not a valid ECHO GODS backup.')} e.target.value=''};
+
+function renderForge(){const raw=$('lyrics').value||'', words=raw.trim()?raw.trim().split(/\s+/).length:0, sec=(raw.match(/^\s*\[[^\]]+\]/gm)||[]).length, notes=$('songNotes').value||''; const flags=[['Lyrics',words>=80],['Sections',sec>=3],['Hook',!!$('hook').value.trim()],['Composition',notes.includes('COMPOSITION DNA')],['Rhythm',notes.includes('RHYTHM DNA')],['Melody',notes.includes('MELODY DNA')],['Vocals',notes.includes('VOCAL')],['Arrangement',notes.includes('ARRANGEMENT DNA')],['Snapshot',versions().length>0]]; const pct=Math.round(flags.filter(x=>x[1]).length/flags.length*100); $('forgeStats').innerHTML=flags.map(f=>'<div class="card"><b>'+(f[1]?'✓':'○')+' '+f[0]+'</b></div>').join('')+'<div class="card"><b>'+pct+'% build</b><div class="small">'+words+' words · '+sec+' sections</div></div>'; $('forgeCheck').textContent=flags.map(f=>(f[1]?'✓ ':'○ ')+f[0]).join('\n')+'\n\nThis is a workflow check, not a score of the song.'; $('forgeManifest').textContent='ECHO GODS // PROJECT\n\nTITLE: '+$('songTitle').textContent+'\nHOOK: '+($('hook').value||'—')+'\nSTYLE: '+($('stylePrompt').textContent||'—')+'\n\nNOTES\n'+(notes||'—')+'\n\nLYRICS\n'+(raw||'—')}
+$('forgeAudit').onclick=renderForge;
+$('forgeExport').onclick=()=>{renderForge(); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([$('forgeManifest').textContent],{type:'text/plain'})); a.download='echo_gods_project.txt'; a.click()};
+$('forgeCopy').onclick=()=>copy($('forgeManifest').textContent);
+
+const stories={love:{storyRelationship:'two people choosing each other',storyPlace:'our kitchen after midnight',storyMemory:'laughing through the tired hours',storyKeepsake:'your coat beside the door',storyPromise:'I still choose you',storyEnding:'finding our way back to the same room'},survival:{storyRelationship:'the self that stayed',storyPlace:'a road at first light',storyMemory:'one morning that did not quit',storyStruggle:'the years that almost won',storyPromise:'my name is mine',storyEnding:'still here, still walking'},goodbye:{storyRelationship:'a love in past tense',storyPlace:'your side of the room',storyMemory:'the cup left by the sink',storyStruggle:'we wanted different kinds of more',storyPromise:'I will not paint the good days bad',storyEnding:'letting the ending be gentle'}};
+document.querySelectorAll('[data-story]').forEach(b=>b.onclick=()=>{const s=stories[b.dataset.story]; Object.entries(s).forEach(([k,v])=>{if($(k)) $(k).value=v})});
+$('clearStory').onclick=()=>['storyRelationship','storyPlace','storyMemory','storyStruggle','storyKeepsake','storyPromise','storyEnding'].forEach(id=>$(id).value='');
+const rhymeBank={home:['roam','alone','stone','known','shone'],rain:['again','remain','pain','train','name'],light:['night','fight','sight','right','height'],heart:['start','apart','dark','spark','art'],love:['above','enough','of','shove'],name:['flame','same','came','claim'],road:['load','code','showed','abode'],fire:['higher','wire','desire','liar']};
+$('findRhymes').onclick=()=>{const w=($('rhymeWord').value||'').trim().toLowerCase(); const list=rhymeBank[w]||['time','line','mind','find','shine','stay','way','day']; $('rhymeResults').textContent=w? w+' → '+list.join(', '):'Type a word.'};
+
+const chatReplies={hello:'Here. Offline, and the studios are on the top bar.',writing:'Put one concrete object in the idea box — a coat, a station, a kitchen light — then hit Write my song.',love:'Theme Love, or open Story and fill the kitchen details before you generate.',day:'One honest sentence in the idea box is enough. Survivor preset if you want it defiant.',dark:'Dark preset plus industrial rock. Hook lab can harden the title.',default:'I can spark a song, a hook, or a studio. The lyrics editor stays on the Song tab.'};
+function replyTo(m){const t=m.toLowerCase(); if(/hello|hi|hey/.test(t)) return chatReplies.hello; if(/writ|idea/.test(t)) return chatReplies.writing; if(/love/.test(t)) return chatReplies.love; if(/day|tired/.test(t)) return chatReplies.day; if(/dark|industrial/.test(t)) return chatReplies.dark; return chatReplies.default}
+function addBubble(text,user){const d=document.createElement('div'); d.className='bubble'+(user?' user':''); d.textContent=text; $('chatLog').append(d)}
+$('chatForm').onsubmit=e=>{e.preventDefault(); const v=$('chatInput').value.trim(); if(!v) return; addBubble(v,true); $('chatInput').value=''; setTimeout(()=>addBubble(replyTo(v),false),150)};
+document.querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>{addBubble(b.dataset.chat,true); setTimeout(()=>addBubble(replyTo(b.dataset.chat),false),150)});
+
+const herbs=[
+ {name:'Ginger',cat:'Herbs',uses:'Nausea, digestion, warming food or tea.',note:'Can interact with blood thinners.'},
+ {name:'Chamomile',cat:'Herbs',uses:'Calming tea, mild sleep support.',note:'Avoid if allergic to the ragweed family.'},
+ {name:'Peppermint',cat:'Herbs',uses:'Digestion, cooling tea.',note:'May worsen reflux.'},
+ {name:'Cranberry',cat:'Herbs',uses:'Sometimes used around urinary comfort; evidence is mixed.',note:'Juice and extract differ. Not a treatment for infection.'},
+ {name:'D-mannose',cat:'Nutrition',uses:'Sometimes discussed for urinary comfort.',note:'Not a substitute for care if symptoms persist.'},
+ {name:'Turmeric',cat:'Herbs',uses:'Food spice; extracts vary.',note:'High doses may affect clotting.'},
+ {name:'Iron',cat:'Nutrition',uses:'Oxygen transport. Low iron can cause fatigue.',note:'Supplement only if deficient.'},
+ {name:'Magnesium',cat:'Nutrition',uses:'Muscle relaxation, sleep routines.',note:'Citrate can loosen stool; glycinate is gentler.'},
+ {name:'Vitamin D',cat:'Nutrition',uses:'Bone and immune support.',note:'Dosing should follow a level, not a guess.'},
+ {name:'Omega-3',cat:'Nutrition',uses:'From fish or algae.',note:'High doses may thin blood.'},
+ {name:'Sleep',cat:'Nutrition',uses:'Schedule, dark room, caffeine cutoff.',note:'Ongoing insomnia needs a clinician.'}
+];
+function renderHerbs(){const q=($('herbQuery').value||'').toLowerCase(), f=$('herbFilter').value, box=$('herbResults'); box.replaceChildren(); herbs.filter(h=>(f==='All'||h.cat===f)&&(!q||(h.name+' '+h.uses).toLowerCase().includes(q))).forEach(h=>{const b=document.createElement('button'); b.textContent=h.name+' · '+h.cat; b.onclick=()=>{$('herbDetail').innerHTML='<h2>'+h.name+'</h2><p>'+h.uses+'</p><p class="small">'+h.note+'</p>'}; box.append(b)})}
+$('herbQuery').oninput=renderHerbs; $('herbFilter').onchange=renderHerbs; renderHerbs();
+
+history();
+let draft=null; try{draft=JSON.parse(localStorage.getItem('echo.songwriter.draft.v3'))}catch(e){}
+if(draft&&draft.lyrics){show(draft); status('Last draft restored. Lyrics are on this page. Studios are on the top bar.')}
+else show(compose(settings()));
+</script>
+
+</body>
+</html>
