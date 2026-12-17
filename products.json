@@ -1,0 +1,23 @@
+[
+  {
+    "name": "Brian Chapman Sr. · MSP",
+    "category": "Books",
+    "description": "Browse the Amazon author catalog.",
+    "url": "https://www.amazon.com/s?i=stripbooks&rh=p_27%3ABrian+Chapman+Sr",
+    "action": "Browse books"
+  },
+  {
+    "name": "ECHO Mind Ward: The Ward Between Worlds",
+    "category": "Games",
+    "description": "Explore the ECHO tabletop game on The Game Crafter.",
+    "url": "https://www.thegamecrafter.com/games/echo-mind-ward:-the-ward-between-worlds",
+    "action": "View game"
+  },
+  {
+    "name": "ECHO V",
+    "category": "Digital",
+    "description": "Explore the ECHO coin project. Information only.",
+    "url": "https://razaci.github.io/echocrypto/",
+    "action": "View project"
+  }
+]
